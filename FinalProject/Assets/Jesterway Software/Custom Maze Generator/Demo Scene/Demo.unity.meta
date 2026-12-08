@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 44a104fd2f5f14a48b3983d65288e951
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 209172
+  packageName: Custom Maze Generator
+  packageVersion: 1.0.5
+  assetPath: Assets/Jesterway Software/Custom Maze Generator/Demo Scene/Demo.unity
+  uploadId: 755243

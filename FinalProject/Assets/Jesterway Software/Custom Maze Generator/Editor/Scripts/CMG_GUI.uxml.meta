@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 18f720200d776e74aa7c330dc82a45aa
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 13804, guid: 0000000000000000e000000000000000, type: 0}
+AssetOrigin:
+  serializedVersion: 1
+  productId: 209172
+  packageName: Custom Maze Generator
+  packageVersion: 1.0.5
+  assetPath: Assets/Jesterway Software/Custom Maze Generator/Editor/Scripts/CMG_GUI.uxml
+  uploadId: 755243

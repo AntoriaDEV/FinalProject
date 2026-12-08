@@ -1,10 +1,40 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Events;
 
-public class SCP096Handler : MonoBehaviour
+public partial class SCP096Handler : MonoBehaviour
 {
-    private enum State { Idle, Wander, WindUp, Chase, Attack }
+    private enum State { Idle, Wander, WindUp, Chase, Attack, Special, Defeated }
+    public enum BossPhase { Initial, MidChallenge, Enraged }
+    public BossPhase Phase { get; private set; }
+
+    [Header("Maze Encounter")]
+    public MazeBossEncounter encounter;
+    public float midPhaseAfter = 30f;
+    public float enragedAfter = 60f;
+    public float midSpeedMultiplier = 1.25f;
+    public float enragedSpeedMultiplier = 1.5f;
+    public float windupDuration = 2f;
+    public float meleeHitDelay = 0.35f;
+    public float meleeDuration = 0.9f;
+    public UnityEvent onPhaseChanged;
+    [Header("Ranged Attack (mid and enraged)")]
+    public Transform throwOrigin;
+    public float projectileSpeed = 12f;
+    public float rangedRange = 18f;
+    public float rangedCooldown = 6f;
+    [Header("Enraged Charge")]
+    public LineRenderer chargeWarning;
+    public float chargeCooldown = 10f;
+    public float chargeWarningDuration = 1.3f;
+    public float chargeLength = 12f;
+    public float chargeWidth = 1.2f;
+    public float chargeSpeed = 20f;
+    private bool fightStarted;
+    private float fightTime, nextRangedTime, nextChargeTime, attackStarted;
+    private int nodesCollected;
+    private Material warningMaterial;
 
     [Header("References")]
     public Animator animator;
@@ -57,14 +87,38 @@ public class SCP096Handler : MonoBehaviour
 
     private void Start()
     {
-        animator.applyRootMotion = false;
-        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        if (agent == null) agent = GetComponent<NavMeshAgent>();
+        if (encounter != null && encounter.player != null)
+        {
+            player = encounter.player.transform;
+            if (playerCamera == null) playerCamera = player.GetComponent<FirstPersonHandler>()?.playerCamera;
+        }
+        if (agent == null) { Debug.LogError("096 needs a NavMeshAgent.", this); enabled = false; return; }
+        if (animator != null)
+        {
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        }
+        CreateWarning();
 
         Idle();
     }
 
     private void Update()
     {
+        if (state == State.Defeated || Time.timeScale <= 0f) return;
+        if (fightStarted)
+        {
+            fightTime += Time.deltaTime;
+            UpdatePhase();
+        }
+        // Animation events still work, with timers as a fallback for missing events.
+        if (state == State.WindUp && (stateTimer -= Time.deltaTime) <= 0f) OnWindUpEnd();
+        if (state == State.Attack)
+        {
+            if (Time.time >= attackStarted + meleeHitDelay) OnAttackHit();
+            if (Time.time >= attackStarted + meleeDuration) OnAttackFinish();
+        }
         if (state == State.Idle || state == State.Wander)
         {
             lookTimer = CanSeeFace() ? lookTimer + Time.deltaTime : 0f;
@@ -84,7 +138,7 @@ public class SCP096Handler : MonoBehaviour
 
         if (state == State.Chase || state == State.Attack)
         {
-            chaseTimer -= Time.deltaTime;
+            if (!fightStarted) chaseTimer -= Time.deltaTime;
 
             if (target == null || chaseTimer <= 0f)
             {
@@ -113,8 +167,7 @@ public class SCP096Handler : MonoBehaviour
 
     private void PlayAnimation(string stateName)
     {
-        Debug.Log("Animation Trying to Play: " + stateName);
-        animator.Play("Base Layer." + stateName, 0, 0f);
+        if (animator != null) animator.Play("Base Layer." + stateName, 0, 0f);
     }
 
     private void BeginWander()
@@ -177,7 +230,6 @@ public class SCP096Handler : MonoBehaviour
 
         if (agent.pathPending)
         {
-            Idle();
             return;
         }
 
@@ -226,8 +278,10 @@ public class SCP096Handler : MonoBehaviour
 
     private void StartWindup()
     {
+        fightStarted = true;
         target = player;
         state = State.WindUp;
+        stateTimer = windupDuration;
         lookTimer = 0f;
 
         StopMoving();
@@ -245,6 +299,7 @@ public class SCP096Handler : MonoBehaviour
         if (target == null)
         {
             Idle();
+            return;
         }
 
         chaseTimer = chaseDuration;
@@ -256,7 +311,7 @@ public class SCP096Handler : MonoBehaviour
     {
         state = State.Chase;
         repathTimer = 0f;
-        agent.speed = sprintSpeed;
+        agent.speed = PhaseSpeed();
         agent.acceleration = sprintAccel;
         agent.angularSpeed = turnSpeed;
 
@@ -279,11 +334,12 @@ public class SCP096Handler : MonoBehaviour
             {
                 state = State.Attack;
                 attackUsed = false;
+                attackStarted = Time.time;
                 PlayAnimation("Attack");
             }
             else
             {
-                if (!animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Idle"))
+                if (animator != null && !animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Idle"))
                 {
                     PlayAnimation("Idle");
                 }
@@ -291,7 +347,14 @@ public class SCP096Handler : MonoBehaviour
             return;
         }
 
-        if (!animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Sprint"))
+        if (Phase == BossPhase.Enraged && Time.time >= nextChargeTime && TryStartCharge()) return;
+        if (Phase != BossPhase.Initial && Time.time >= nextRangedTime && CanThrow())
+        {
+            StartCoroutine(ThrowProjectile());
+            return;
+        }
+
+        if (animator != null && !animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Sprint"))
         {
             PlayAnimation("Sprint");
         }
@@ -335,7 +398,9 @@ public class SCP096Handler : MonoBehaviour
             return false;
         }
 
-        return !Physics.Linecast(agent.transform.position, target.position, obstructionMask, QueryTriggerInteraction.Ignore);
+        Vector3 origin = agent.transform.position + Vector3.up;
+        Vector3 destination = target.position + Vector3.up;
+        return !Physics.Linecast(origin, destination, obstructionMask, QueryTriggerInteraction.Ignore);
     }
 
     private void FaceTarget()
@@ -371,6 +436,7 @@ public class SCP096Handler : MonoBehaviour
 
         if (CanHitTarget())
         {
+            if (encounter != null) encounter.TeleportPlayerRandomly();
             onAttack?.Invoke();
         }
     }
@@ -382,7 +448,7 @@ public class SCP096Handler : MonoBehaviour
             return;
         }
 
-        if (target == null || chaseTimer <= 0f)
+        if (target == null || (!fightStarted && chaseTimer <= 0f))
         {
             Idle();
             return;

@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 6ed2400a55aa022469dd27d75a1026fa
+AssetOrigin:
+  serializedVersion: 1
+  productId: 209172
+  packageName: Custom Maze Generator
+  packageVersion: 1.0.5
+  assetPath: Assets/Jesterway Software/Custom Maze Generator/Editor/Scripts/Serialization.cs
+  uploadId: 755243

@@ -32,6 +32,7 @@ public class FirstPersonHandler : MonoBehaviour
     public LayerMask interactionMask = ~0;
 
     private CharacterController controller;
+    private PlayerMazeAbilities abilities;
 
     private float verticalVelocity;
     private float pitch;
@@ -39,6 +40,7 @@ public class FirstPersonHandler : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        abilities = GetComponent<PlayerMazeAbilities>();
     }
 
     private void OnEnable()
@@ -67,7 +69,7 @@ public class FirstPersonHandler : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0f)
+        if (Time.timeScale == 0f || (abilities != null && abilities.ControlsLocked))
         {
             return;
         }
@@ -108,6 +110,7 @@ public class FirstPersonHandler : MonoBehaviour
 
         Vector3 moveDirection = transform.right * input.x + transform.forward * input.y;
         float speed = sprintAction.action.IsPressed() ? sprintSpeed : walkSpeed;
+        if (abilities != null) speed *= abilities.SpeedMultiplier;
 
         if (controller.isGrounded && verticalVelocity < 0f)
         {
@@ -137,6 +140,8 @@ public class FirstPersonHandler : MonoBehaviour
             verticalVelocity = -2f;
         }
     }
+
+    public void ResetVerticalVelocity() { verticalVelocity = 0f; }
 
     private void TryInteract()
     {

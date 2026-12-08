@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: dd5cd69b79fe5da4d9fe50de6c7f1dde
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 209172
+  packageName: Custom Maze Generator
+  packageVersion: 1.0.5
+  assetPath: Assets/Jesterway Software/Custom Maze Generator/Editor/Mazefiles/example_mazefile_35x35_Loop_75%.xml
+  uploadId: 755243
