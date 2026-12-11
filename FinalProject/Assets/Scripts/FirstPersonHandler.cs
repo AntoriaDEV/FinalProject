@@ -27,7 +27,7 @@ public class FirstPersonHandler : MonoBehaviour
     [Header("Interaction")]
     public float interactionDistance = 3f;
 
-    [Header("Interaction Mask (Include walls and objects, exclude player)")]
+    [Header("Interaction Mask")]
     public LayerMask interactionMask = ~0;
 
     private CharacterController controller;
@@ -91,7 +91,6 @@ public class FirstPersonHandler : MonoBehaviour
 
         Vector2 mouseDelta = lookAction.action.ReadValue<Vector2>();
 
-        // Mouse delta does not need Time.deltaTime.
         float yaw = mouseDelta.x * mouseSensitivity;
 
         pitch -= mouseDelta.y * mouseSensitivity;
@@ -105,7 +104,6 @@ public class FirstPersonHandler : MonoBehaviour
     {
         Vector2 input = moveAction.action.ReadValue<Vector2>();
 
-        // Prevent faster diagonal movement.
         input = Vector2.ClampMagnitude(input, 1f);
 
         Vector3 moveDirection = transform.right * input.x + transform.forward * input.y;
@@ -133,7 +131,6 @@ public class FirstPersonHandler : MonoBehaviour
 
         CollisionFlags collisions = controller.Move(velocity * Time.deltaTime);
 
-        // Stop rising when hitting a ceiling.
         if ((collisions & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
         {
             verticalVelocity = 0f;
@@ -154,8 +151,7 @@ public class FirstPersonHandler : MonoBehaviour
     {
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
 
-        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance,
-            interactionMask, QueryTriggerInteraction.Ignore))
+        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance, interactionMask, QueryTriggerInteraction.Ignore))
         {
             return;
         }

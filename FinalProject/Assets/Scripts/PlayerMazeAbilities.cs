@@ -7,7 +7,6 @@ public class PlayerMazeAbilities : MonoBehaviour
 {
     public InputActionReference phaseAction;
 
-    [Tooltip("Only phaseable maze walls; never include floors or ceilings.")]
     public LayerMask phaseWallMask;
 
     public float activeDuration = 3f;
@@ -15,7 +14,6 @@ public class PlayerMazeAbilities : MonoBehaviour
     public float blackoutDuration = 0.7f;
     public float hitGracePeriod = 1.5f;
 
-    [Header("Projectile Warning")]
     [Range(0f, 1f)] public float projectileWarningStrength = 0.35f;
     [Min(0.05f)] public float projectileWarningDuration = 0.8f;
 

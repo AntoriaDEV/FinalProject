@@ -73,7 +73,7 @@ public partial class SCP096Handler : MonoBehaviour
     [Range(0f, 90f)] public float detectionAngle = 60f;
     public float lookDuration = 0.2f;
 
-    [Header("Environment Mask (walls and objects only)")]
+    [Header("Environment Mask")]
     public LayerMask obstructionMask;
 
     [Header("Wandering")]
@@ -90,7 +90,7 @@ public partial class SCP096Handler : MonoBehaviour
     public float attackRange = 2f;
     public float attackCooldown = 1f;
 
-    [Header("Nav Mesh Accel Stats")]
+    [Header("Nav Mesh Stats")]
     public float walkAccel = 20f;
     public float sprintAccel = 200f;
     public float turnSpeed = 720f;

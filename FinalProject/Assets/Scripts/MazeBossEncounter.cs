@@ -8,7 +8,6 @@ public class MazeBossEncounter : MonoBehaviour
     public PlayerMazeAbilities player;
     public Transform mazeStart;
 
-    [Tooltip("Place these at clear, grounded player-root positions inside the maze.")]
     public Transform[] randomTeleportPoints;
 
     public UnityEvent onNodeCollected;
