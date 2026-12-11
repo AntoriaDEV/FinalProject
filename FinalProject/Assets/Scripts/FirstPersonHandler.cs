@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-
 [RequireComponent(typeof(CharacterController))]
 public class FirstPersonHandler : MonoBehaviour
 {
@@ -94,6 +93,7 @@ public class FirstPersonHandler : MonoBehaviour
 
         // Mouse delta does not need Time.deltaTime.
         float yaw = mouseDelta.x * mouseSensitivity;
+
         pitch -= mouseDelta.y * mouseSensitivity;
         pitch = Mathf.Clamp(pitch, -camAngleLimit, camAngleLimit);
 
@@ -110,7 +110,11 @@ public class FirstPersonHandler : MonoBehaviour
 
         Vector3 moveDirection = transform.right * input.x + transform.forward * input.y;
         float speed = sprintAction.action.IsPressed() ? sprintSpeed : walkSpeed;
-        if (abilities != null) speed *= abilities.SpeedMultiplier;
+
+        if (abilities != null)
+        {
+            speed *= abilities.SpeedMultiplier;
+        }
 
         if (controller.isGrounded && verticalVelocity < 0f)
         {
@@ -141,13 +145,17 @@ public class FirstPersonHandler : MonoBehaviour
         }
     }
 
-    public void ResetVerticalVelocity() { verticalVelocity = 0f; }
+    public void ResetVerticalVelocity()
+    {
+        verticalVelocity = 0f;
+    }
 
     private void TryInteract()
     {
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
 
-        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance, interactionMask, QueryTriggerInteraction.Ignore))
+        if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance,
+            interactionMask, QueryTriggerInteraction.Ignore))
         {
             return;
         }
@@ -159,5 +167,4 @@ public class FirstPersonHandler : MonoBehaviour
             interactable.Interact(gameObject);
         }
     }
-
 }
