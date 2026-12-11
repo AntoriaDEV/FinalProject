@@ -48,10 +48,7 @@ public partial class SCP096Handler
         onPhaseChanged?.Invoke();
     }
 
-    private Vector3 ThrowPosition =>
-        throwOrigin != null
-            ? throwOrigin.position
-            : transform.position + Vector3.up * 1.4f;
+    private Vector3 ThrowPosition => throwOrigin != null ? throwOrigin.position : transform.position + Vector3.up * 1.4f;
 
     private bool CanThrow()
     {
@@ -208,7 +205,7 @@ public partial class SCP096Handler
         float length = chargeLength * 0.5f;
         float radius = Mathf.Max(agent.radius, chargeWidth * 0.5f);
 
-        if (Physics.SphereCast( center + Vector3.up, radius, direction, out RaycastHit wall, length, obstructionMask, QueryTriggerInteraction.Ignore))
+        if (Physics.SphereCast(center + Vector3.up, radius, direction, out RaycastHit wall, length, obstructionMask, QueryTriggerInteraction.Ignore))
         {
             length = Mathf.Max(0f, wall.distance - 0.15f);
         }
@@ -270,8 +267,7 @@ public partial class SCP096Handler
 
         float warningStarted = Time.time;
 
-        while (Time.time - warningStarted < Mathf.Max(0.8f, chargeWarningDuration) ||
-            !AnimationFinished("Wind up", warningStarted, windupDuration))
+        while (Time.time - warningStarted < Mathf.Max(0.8f, chargeWarningDuration) || !AnimationFinished("Wind up", warningStarted, windupDuration))
         {
             yield return null;
         }

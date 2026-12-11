@@ -52,17 +52,14 @@ public class MazeBossEncounter : MonoBehaviour
         {
             foreach (Transform point in randomTeleportPoints)
             {
-                if (point != null &&
-                    Vector3.Distance(point.position, player.transform.position) > 2f)
+                if (point != null && Vector3.Distance(point.position, player.transform.position) > 2f)
                 {
                     valid.Add(point);
                 }
             }
         }
 
-        Transform destination = valid.Count > 0
-            ? valid[Random.Range(0, valid.Count)]
-            : mazeStart;
+        Transform destination = valid.Count > 0 ? valid[Random.Range(0, valid.Count)] : mazeStart;
 
         player.TryBlackoutTeleport(destination);
     }

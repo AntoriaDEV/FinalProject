@@ -37,7 +37,7 @@ public partial class SCP096Handler : MonoBehaviour
 
     public float meleeHitDelay = 0.35f;
 
- 
+
     public float meleeDuration = 0.9f;
 
     public UnityEvent onPhaseChanged;
@@ -165,7 +165,6 @@ public partial class SCP096Handler : MonoBehaviour
             return;
         }
 
-        // The phase timer starts after the initial windup finishes.
         if (fightStarted && combatClockStarted)
         {
             fightTime += Time.deltaTime;
@@ -252,8 +251,6 @@ public partial class SCP096Handler : MonoBehaviour
 
     private bool AnimationFinished(string stateName, float started, float fallback)
     {
-        // Animator.Play is evaluated later in the frame.
-        // Do not read the previous playthrough's normalized time.
         if (Time.frameCount <= animationStartedFrame)
         {
             return false;
@@ -261,8 +258,7 @@ public partial class SCP096Handler : MonoBehaviour
 
         int hash = Animator.StringToHash("Base Layer." + stateName);
 
-        if (animator == null || !animator.isActiveAndEnabled ||
-            animator.runtimeAnimatorController == null || !animator.HasState(0, hash))
+        if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null || !animator.HasState(0, hash))
         {
             return Time.time - started >= Mathf.Max(0f, fallback);
         }
@@ -284,25 +280,21 @@ public partial class SCP096Handler : MonoBehaviour
         {
             Vector2 offset = Random.insideUnitCircle * wanderRadius;
 
-            Vector3 candidate = agent.transform.position +
-                new Vector3(offset.x, 0f, offset.y);
+            Vector3 candidate = agent.transform.position + new Vector3(offset.x, 0f, offset.y);
 
-            if (!NavMesh.SamplePosition(
-                candidate, out NavMeshHit hit, 2f, agent.areaMask))
+            if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2f, agent.areaMask))
             {
                 continue;
             }
 
-            if (Vector3.Distance(agent.transform.position, hit.position) <
-                agent.stoppingDistance + 0.5f)
+            if (Vector3.Distance(agent.transform.position, hit.position) < agent.stoppingDistance + 0.5f)
             {
                 continue;
             }
 
             NavMeshPath path = new NavMeshPath();
 
-            if (!agent.CalculatePath(hit.position, path) ||
-                path.status != NavMeshPathStatus.PathComplete)
+            if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete)
             {
                 continue;
             }
@@ -343,8 +335,7 @@ public partial class SCP096Handler : MonoBehaviour
             return;
         }
 
-        if (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete ||
-            agent.remainingDistance <= agent.stoppingDistance + 0.15f)
+        if (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete || agent.remainingDistance <= agent.stoppingDistance + 0.15f)
         {
             Idle();
         }
@@ -385,9 +376,7 @@ public partial class SCP096Handler : MonoBehaviour
             return false;
         }
 
-        return !Physics.Linecast(
-            cameraPosition, face.position,
-            obstructionMask, QueryTriggerInteraction.Ignore);
+        return !Physics.Linecast(cameraPosition, face.position, obstructionMask, QueryTriggerInteraction.Ignore);
     }
 
     private void StartWindup()
@@ -404,8 +393,7 @@ public partial class SCP096Handler : MonoBehaviour
 
     private void OnWindUpEnd()
     {
-        if (state != State.WindUp ||
-            !AnimationFinished("Wind up", windupStarted, windupDuration))
+        if (state != State.WindUp || !AnimationFinished("Wind up", windupStarted, windupDuration))
         {
             return;
         }
@@ -454,16 +442,11 @@ public partial class SCP096Handler : MonoBehaviour
                 attackUsed = false;
                 meleeConnected = false;
 
-                meleePlayer = encounter != null
-                    ? encounter.player
-                    : target.GetComponent<PlayerMazeAbilities>();
+                meleePlayer = encounter != null ? encounter.player : target.GetComponent<PlayerMazeAbilities>();
 
                 if (meleePlayer != null)
                 {
-                    meleePlayer.BeginMeleeView(
-                        playerCamera, face,
-                        CameraDistance, CameraPanDuration,
-                        transform);
+                    meleePlayer.BeginMeleeView(playerCamera, face, CameraDistance, CameraPanDuration, transform);
                 }
 
                 attackStarted = Time.time;
@@ -472,8 +455,7 @@ public partial class SCP096Handler : MonoBehaviour
             }
             else
             {
-                if (animator != null &&
-                    !animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Idle"))
+                if (animator != null && !animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Idle"))
                 {
                     PlayAnimation("Idle");
                 }
@@ -482,21 +464,18 @@ public partial class SCP096Handler : MonoBehaviour
             return;
         }
 
-        if (Phase == BossPhase.Enraged &&
-            Time.time >= nextChargeTime && TryStartCharge())
+        if (Phase == BossPhase.Enraged && Time.time >= nextChargeTime && TryStartCharge())
         {
             return;
         }
 
-        if (Phase != BossPhase.Initial &&
-            Time.time >= nextRangedTime && CanThrow())
+        if (Phase != BossPhase.Initial && Time.time >= nextRangedTime && CanThrow())
         {
             StartCoroutine(ThrowProjectile());
             return;
         }
 
-        if (animator != null &&
-            !animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Sprint"))
+        if (animator != null && !animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Sprint"))
         {
             PlayAnimation("Sprint");
         }
@@ -535,8 +514,7 @@ public partial class SCP096Handler : MonoBehaviour
             return false;
         }
 
-        if (encounter != null && encounter.player != null &&
-            !encounter.player.CanReceiveHit)
+        if (encounter != null && encounter.player != null && !encounter.player.CanReceiveHit)
         {
             return false;
         }
@@ -549,9 +527,7 @@ public partial class SCP096Handler : MonoBehaviour
         Vector3 origin = agent.transform.position + Vector3.up;
         Vector3 destination = target.position + Vector3.up;
 
-        return !Physics.Linecast(
-            origin, destination,
-            obstructionMask, QueryTriggerInteraction.Ignore);
+        return !Physics.Linecast(origin, destination, obstructionMask, QueryTriggerInteraction.Ignore);
     }
 
     private void FaceTarget()
@@ -585,15 +561,12 @@ public partial class SCP096Handler : MonoBehaviour
 
         attackUsed = true;
 
-        // Record contact now, but wait for the full attack before blackout.
         meleeConnected = CanHitTarget();
     }
 
     private void OnAttackFinish()
     {
-        if (state != State.Attack ||
-            !AnimationFinished("Attack", attackStarted, meleeDuration) ||
-            (meleePlayer != null && !meleePlayer.MeleeViewReady))
+        if (state != State.Attack || !AnimationFinished("Attack", attackStarted, meleeDuration) || (meleePlayer != null && !meleePlayer.MeleeViewReady))
         {
             return;
         }
@@ -615,7 +588,6 @@ public partial class SCP096Handler : MonoBehaviour
             onAttack?.Invoke();
         }
 
-        // Teleport starts blackout synchronously, hiding camera restoration.
         PlayerMazeAbilities recoveringPlayer = meleePlayer;
 
         ReleaseMeleeView();
